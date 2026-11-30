@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Active Gravity Surrogate — Teaching a Neural Model to Pick Its Own N-Body Runs</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0d1426;
+      --border: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --amber: #fbbf24;
+      --coral: #fb7185;
+      --mint: #34d399;
+      --violet: #a78bfa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(ellipse at 50% 0%, #111c3a 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+    }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    header { padding: 64px 0 32px; }
+    .tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: clamp(2rem, 4.4vw, 3.1rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.14;
+      margin-bottom: 16px;
+    }
+    .lead { color: var(--muted); max-width: 780px; font-size: 1.06rem; margin-bottom: 24px; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin: 28px 0 46px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+    .card-k { font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .card-v { font-size: 1.65rem; font-weight: 700; margin: 4px 0; }
+    .card-n { font-size: 0.84rem; color: var(--muted); }
+
+    section { margin: 56px 0; }
+    h2 { font-size: 1.55rem; font-weight: 700; margin-bottom: 10px; letter-spacing: -0.015em; }
+
+    /* Interactive Explorer */
+    .explorer {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+      margin-bottom: 22px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .ctrl label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .ctrl span { color: var(--amber); font-variant-numeric: tabular-nums; }
+    .ctrl small { display: block; color: var(--muted); font-size: 0.78rem; margin-top: 4px; }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
+
+    .viz-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1.15fr;
+      gap: 16px;
+    }
+    @media (max-width: 900px) { .viz-grid { grid-template-columns: 1fr; } }
+    .canvas-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .canvas-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+    canvas { width: 100%; height: 270px; display: block; }
+    .status-bar {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .status-bar b { color: var(--text); }
+
+    .media-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+    .media-card img { width: 100%; display: block; height: auto; }
+    .media-cap {
+      padding: 14px 20px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+    }
+    .note-box {
+      margin-top: 18px;
+      padding: 18px 22px;
+      border-radius: 12px;
+      background: rgba(167, 139, 250, 0.08);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      font-size: 0.94rem;
+    }
+    .note-box strong { color: var(--violet); }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0 48px;
+      margin-top: 64px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .links-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+    .pill {
+      display: inline-block;
+      padding: 8px 15px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+    }
+    .pill:hover { border-color: var(--cyan); text-decoration: none; }
+    .pill.primary { background: #0284c7; border-color: transparent; color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="tag">GPU N-Body &bull; Epistemic Active Learning &bull; Live Browser Surrogate</div>
+      <h1>Teaching an AI to Pick Its Own Gravity Simulations</h1>
+      <p class="lead">
+        Simulating a 1,000-star cluster orbiting the Milky Way takes seconds per run on an RTX 4070.
+        Instead of scattering 100 runs blindly across parameter space, we trained a 5-network
+        heteroscedastic ensemble to separate its own ignorance from random star scatter and ask
+        the GPU for the 5 clusters it understood least at each round.
+      </p>
+      <div class="links-row">
+        <a class="pill primary" href="#live-explorer">Try Live Explorer</a>
+        <a class="pill" href="https://github.com/v1nayh3g/active-gravity-surrogate" target="_blank" rel="noopener">GitHub Code</a>
+        <a class="pill" href="https://huggingface.co/datasets/v1nayh3g/milkyway-cluster-active-learning" target="_blank" rel="noopener">HF Dataset</a>
+        <a class="pill" href="https://huggingface.co/v1nayh3g/active-gravity-surrogate" target="_blank" rel="noopener">HF Model</a>
+      </div>
+
+      <div class="metrics">
+        <div class="card">
+          <div class="card-k">Simulation Savings</div>
+          <div class="card-v" style="color: var(--amber);">4.0&times; fewer</div>
+          <div class="card-n">Active learning at N=25 beats random LHS at N=100</div>
+        </div>
+        <div class="card">
+          <div class="card-k">Blind Test Fit (N=100)</div>
+          <div class="card-v" style="color: var(--cyan);">R&sup2; = 0.90</div>
+          <div class="card-n">16-bin radial mass &amp; velocity profiles (vs 0.84 LHS)</div>
+        </div>
+        <div class="card">
+          <div class="card-k">Surrogate Speed</div>
+          <div class="card-v" style="color: var(--mint);">0.13 ms</div>
+          <div class="card-n">33,500&times; faster than RTX 4070 at N=1,500 stars</div>
+        </div>
+        <div class="card">
+          <div class="card-k">Physics Energy Drift</div>
+          <div class="card-v">1.44 &times; 10<sup>-4</sup></div>
+          <div class="card-n">64-bit Leapfrog + Milky Way orbit (4/4 gates pass)</div>
+        </div>
+      </div>
+    </header>
+
+    <section id="live-explorer">
+      <h2>1. Try the Trained Neural Surrogate Live in Your Browser</h2>
+      <p class="lead">
+        Drag the sliders below. Your browser runs all 5 trained SiLU neural networks in real time
+        (no backend server) to predict how a 1,000-star cluster looks after 80 million years in the Milky Way.
+      </p>
+      <div class="explorer">
+        <div class="controls">
+          <div class="ctrl">
+            <label>Initial Virial Ratio Q<sub>0</sub> <span id="val-q0">0.85</span></label>
+            <input id="sl-q0" type="range" min="0.25" max="1.50" step="0.01" value="0.85" />
+            <small>0.25 = cold collapse &middot; 1.0 = equilibrium &middot; 1.5 = warm expansion</small>
+          </div>
+          <div class="ctrl">
+            <label>Initial Scale Radius r<sub>0</sub> <span id="val-r0">2.00 pc</span></label>
+            <input id="sl-r0" type="range" min="0.60" max="4.50" step="0.05" value="2.00" />
+            <small>0.6 pc = tight dense knot &middot; 4.5 pc = loose wide cluster</small>
+          </div>
+          <div class="ctrl">
+            <label>Galactic Orbit Radius R<sub>gal</sub> <span id="val-rg">8.1 kpc</span></label>
+            <input id="sl-rg" type="range" min="4.0" max="14.0" step="0.1" value="8.1" />
+            <small>4 kpc = harsh inner-Galaxy tides &middot; 14 kpc = quiet outer disk</small>
+          </div>
+        </div>
+
+        <div class="viz-grid">
+          <div class="canvas-box">
+            <div class="canvas-title"><span>Cluster Preview (80 Myr)</span><span id="lbl-surv">Core: -- M&#9737;</span></div>
+            <canvas id="cv-stars" width="340" height="270"></canvas>
+          </div>
+          <div class="canvas-box">
+            <div class="canvas-title"><span>Enclosed Mass log<sub>10</sub> M(&lt;r)</span><span style="color:var(--amber);">Amber = epistemic</span></div>
+            <canvas id="cv-mass" width="380" height="270"></canvas>
+          </div>
+          <div class="canvas-box">
+            <div class="canvas-title"><span>1D Velocity Dispersion (km/s)</span><span style="color:var(--cyan);">Blue = total &sigma;</span></div>
+            <canvas id="cv-vel" width="380" height="270"></canvas>
+          </div>
+        </div>
+
+        <div class="status-bar">
+          <div>Browser forward time: <b id="lbl-ms">-- ms</b></div>
+          <div>Bound mass inside 10.5 pc: <b id="lbl-m10">-- M&#9737;</b></div>
+          <div>Core velocity dispersion: <b id="lbl-vcore">-- km/s</b></div>
+          <div>Mean epistemic spread: <b id="lbl-epi">--</b></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. Watch the AI Hunt Down Its Own Blind Spots</h2>
+      <p class="lead">
+        Each frame below is one round of active learning. Bright orange marks where the 5 networks disagree most
+        (especially cold, compact clusters and strong inner-Galaxy tides). Green stars mark the next 5 simulations
+        the surrogate requests from the RTX 4070.
+      </p>
+      <div class="media-card">
+        <img src="assets/curiosity_map.gif" alt="Active learning epistemic uncertainty heatmap animation" />
+        <div class="media-cap">
+          Epistemic uncertainty shrinks rapidly over the first 4 rounds (N=20 to N=40), driving blind test error
+          well below a 100-cluster random Latin Hypercube design.
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. Sample Efficiency and Real Hardware Scaling</h2>
+      <p class="lead">
+        Active learning hits the random LHS-100 error floor after just 25 simulations and reaches R&sup2; = 0.90
+        by N = 50. On the hardware side, CPU JAX wins for small clusters (N &le; 500) where Python CUDA launch
+        overhead dominates, the RTX 4070 takes over by N = 1,500, and the trained surrogate stays flat at 0.13 ms.
+      </p>
+      <div class="media-card">
+        <img src="assets/sample_efficiency_and_speed.png" alt="Active learning vs LHS sample efficiency and CPU JAX vs RTX 4070 speed scaling" />
+      </div>
+    </section>
+
+    <section>
+      <h2>4. Full Radial Profiles and an Honest GNN Comparison</h2>
+      <p class="lead">
+        We compared the 3-input heteroscedastic ensemble directly against an E(3)-invariant Particle GNN
+        that reads a 64-star initial snapshot with k-NN message passing.
+      </p>
+      <div class="media-card">
+        <img src="assets/profiles_and_uncertainty.png" alt="Blind test radial mass and velocity profiles comparing true GPU physics, active ensemble, and Particle GNN" />
+      </div>
+      <div class="note-box">
+        <strong>Why the simpler ensemble beat the Particle GNN at N = 100:</strong>
+        The Particle GNN reached R&sup2; = 0.67 versus R&sup2; = 0.90 for the parametric ensemble. With only 100
+        training clusters, learning virial balance and tidal disruption from 64 noisy subsampled stars takes far
+        more data than reading (Q<sub>0</sub>, r<sub>0</sub>, R<sub>gal</sub>) directly. The GNN makes sense once you
+        have asymmetric or clumpy initial conditions that three numbers cannot describe.
+      </div>
+    </section>
+
+    <footer>
+      Built by Vinayaka Hegde &middot; MIT License &middot; Run locally via <code>python run.py all</code>
+    </footer>
+  </div>
+
+  <script src="assets/browser_surrogate.js"></script>
+  <script>
+    let NET = window.BROWSER_SURROGATE || null;
+    // Deterministic star seeds so the cluster cloud morphs smoothly without flickering
+    const STAR_SEEDS = Array.from({ length: 240 }, (_, i) => {
+      const a = Math.sin(i * 12.9898) * 43758.5453;
+      const b = Math.sin(i * 78.233 + 1.7) * 24634.6345;
+      const c = Math.sin(i * 39.425 + 4.1) * 19532.1234;
+      return { u: a - Math.floor(a), ang: (b - Math.floor(b)) * Math.PI * 2, temp: c - Math.floor(c) };
+    });
+
+    const silu = x => x / (1 + Math.exp(-x));
+
+    function matvec(W, b, x, act) {
+      const out = new Float64Array(b.length);
+      for (let i = 0; i < b.length; i++) {
+        let s = b[i];
+        const row = W[i];
+        for (let j = 0; j < x.length; j++) s += row[j] * x[j];
+        out[i] = act ? silu(s) : s;
+      }
+      return out;
+    }
+
+    function predict(q0, r0, rg) {
+      const t0 = performance.now();
+      const xn = [
+        (q0 - NET.x_mean[0]) / NET.x_std[0],
+        (r0 - NET.x_mean[1]) / NET.x_std[1],
+        (rg - NET.x_mean[2]) / NET.x_std[2],
+      ];
+      const D = NET.y_mean.length;
+      const M = NET.members.length;
+      const mus = [];
+      const vars = new Float64Array(D);
+
+      for (let m = 0; m < M; m++) {
+        const mem = NET.members[m];
+        const h0 = matvec(mem.w0, mem.b0, xn, true);
+        const h1 = matvec(mem.w1, mem.b1, h0, true);
+        const mu = matvec(mem.w_mu, mem.b_mu, h1, false);
+        const lv = matvec(mem.w_lv, mem.b_lv, h1, false);
+        mus.push(mu);
+        for (let d = 0; d < D; d++) {
+          const clv = Math.max(-6, Math.min(2.5, lv[d]));
+          vars[d] += Math.exp(clv) / M;
+        }
+      }
+
+      const mean = new Float64Array(D);
+      const epi = new Float64Array(D);
+      const tot = new Float64Array(D);
+      for (let d = 0; d < D; d++) {
+        let s = 0;
+        for (let m = 0; m < M; m++) s += mus[m][d];
+        const mu_n = s / M;
+        let v_epi = 0;
+        for (let m = 0; m < M; m++) v_epi += (mus[m][d] - mu_n) ** 2;
+        v_epi /= M;
+        mean[d] = mu_n * NET.y_std[d] + NET.y_mean[d];
+        epi[d] = Math.sqrt(v_epi) * NET.y_std[d];
+        tot[d] = Math.sqrt(v_epi + vars[d]) * NET.y_std[d];
+      }
+      return { mean, epi, tot, ms: performance.now() - t0 };
+    }
+
+    function drawProfile(canvasId, bins, y, epi, tot, yMin, yMax, color) {
+      const cv = document.getElementById(canvasId);
+      const ctx = cv.getContext("2d");
+      const W = cv.width, H = cv.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const padL = 42, padR = 14, padT = 14, padB = 30;
+      const x0 = Math.log10(bins[0]), x1 = Math.log10(bins[bins.length - 1]);
+      const px = r => padL + ((Math.log10(r) - x0) / (x1 - x0)) * (W - padL - padR);
+      const py = v => H - padB - ((v - yMin) / (yMax - yMin)) * (H - padT - padB);
+
+      // Grid
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const yv = yMin + (i / 4) * (yMax - yMin);
+        const yy = py(yv);
+        ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(W - padR, yy); ctx.stroke();
+        ctx.fillStyle = "#94a3b8"; ctx.font = "11px sans-serif";
+        ctx.fillText(yv.toFixed(1), 6, yy + 4);
+      }
+      for (const r of [1, 3, 10, 24]) {
+        const xx = px(r);
+        ctx.fillStyle = "#94a3b8"; ctx.font = "11px sans-serif";
+        ctx.fillText(r + "pc", xx - 10, H - 8);
+      }
+
+      // Outer total uncertainty ribbon
+      ctx.beginPath();
+      bins.forEach((r, i) => i === 0 ? ctx.moveTo(px(r), py(y[i] + tot[i])) : ctx.lineTo(px(r), py(y[i] + tot[i])));
+      for (let i = bins.length - 1; i >= 0; i--) ctx.lineTo(px(bins[i]), py(y[i] - tot[i]));
+      ctx.closePath();
+      ctx.fillStyle = "rgba(56, 189, 248, 0.20)";
+      ctx.fill();
+
+      // Inner epistemic ribbon
+      ctx.beginPath();
+      bins.forEach((r, i) => i === 0 ? ctx.moveTo(px(r), py(y[i] + epi[i])) : ctx.lineTo(px(r), py(y[i] + epi[i])));
+      for (let i = bins.length - 1; i >= 0; i--) ctx.lineTo(px(bins[i]), py(y[i] - epi[i]));
+      ctx.closePath();
+      ctx.fillStyle = "rgba(251, 191, 36, 0.36)";
+      ctx.fill();
+
+      // Mean curve
+      ctx.beginPath();
+      bins.forEach((r, i) => i === 0 ? ctx.moveTo(px(r), py(y[i])) : ctx.lineTo(px(r), py(y[i])));
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      bins.forEach((r, i) => {
+        ctx.beginPath();
+        ctx.arc(px(r), py(y[i]), 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = "#f8fafc";
+        ctx.fill();
+      });
+    }
+
+    function drawStars(q0, r0, rg, mean) {
+      const cv = document.getElementById("cv-stars");
+      const ctx = cv.getContext("2d");
+      const W = cv.width, H = cv.height;
+      ctx.clearRect(0, 0, W, H);
+      const cx = W / 2, cy = H / 2;
+
+      // Estimate half-mass scale and tidal stretch from the predicted profile + R_gal
+      const m10 = Math.max(1, Math.pow(10, mean[5]) - 1);
+      const m24 = Math.max(m10, Math.pow(10, mean[7]) - 1);
+      const scalePx = Math.min(72, Math.max(16, 14 + r0 * 9.5 + (q0 - 0.5) * 14));
+      const tidalStretch = 1.0 + Math.max(0, (11.0 - rg) / 4.5) * (0.4 + 0.35 * q0);
+
+      // Subtle 10.5 pc reference circle
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, 55, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const nShow = Math.min(240, Math.max(55, Math.round(240 * (m24 / 750))));
+      for (let i = 0; i < nShow; i++) {
+        const s = STAR_SEEDS[i];
+        const r = scalePx * Math.pow(Math.pow(0.05 + 0.90 * s.u, -2 / 3) - 1, -0.5) * 0.45;
+        let x = Math.cos(s.ang) * r * tidalStretch;
+        let y = Math.sin(s.ang) * r / Math.sqrt(tidalStretch);
+        // Slight S-curve shear for outer tidal tail stars
+        if (Math.abs(x) > 48) y += Math.sign(x) * (Math.abs(x) - 48) * 0.25 * (12 / rg);
+
+        const col = s.temp > 0.88 ? "#93c5fd" : (s.temp > 0.55 ? "#fef3c7" : "#fb923c");
+        const rad = s.temp > 0.88 ? 2.4 : 1.4;
+        ctx.fillStyle = col;
+        ctx.globalAlpha = 0.25;
+        ctx.beginPath(); ctx.arc(cx + x, cy + y, rad * 2.5, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 0.92;
+        ctx.beginPath(); ctx.arc(cx + x, cy + y, rad, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1.0;
+      document.getElementById("lbl-surv").textContent = `M(<10.5pc): ${Math.round(m10)} M☉`;
+    }
+
+    function update() {
+      if (!NET) return;
+      const q0 = parseFloat(document.getElementById("sl-q0").value);
+      const r0 = parseFloat(document.getElementById("sl-r0").value);
+      const rg = parseFloat(document.getElementById("sl-rg").value);
+      document.getElementById("val-q0").textContent = q0.toFixed(2);
+      document.getElementById("val-r0").textContent = r0.toFixed(2) + " pc";
+      document.getElementById("val-rg").textContent = rg.toFixed(1) + " kpc";
+
+      const { mean, epi, tot, ms } = predict(q0, r0, rg);
+      const bins = NET.r_bins_pc;
+      const B = bins.length;
+      drawProfile("cv-mass", bins, mean.slice(0, B), epi.slice(0, B), tot.slice(0, B), 0.5, 3.1, "#38bdf8");
+      drawProfile("cv-vel", bins, mean.slice(B), epi.slice(B), tot.slice(B), 0.0, 1.8, "#34d399");
+      drawStars(q0, r0, rg, mean);
+
+      const m10 = Math.max(0, Math.pow(10, mean[5]) - 1);
+      const epiMean = epi.reduce((a, b) => a + b, 0) / epi.length;
+      document.getElementById("lbl-ms").textContent = ms.toFixed(2) + " ms";
+      document.getElementById("lbl-m10").textContent = Math.round(m10) + " M☉";
+      document.getElementById("lbl-vcore").textContent = mean[B + 2].toFixed(2) + " km/s";
+      document.getElementById("lbl-epi").textContent = epiMean.toFixed(3);
+    }
+
+    if (NET) {
+      update();
+    } else {
+      fetch("assets/browser_surrogate.json")
+        .then(r => r.json())
+        .then(data => { NET = data; update(); });
+    }
+
+    ["sl-q0", "sl-r0", "sl-rg"].forEach(id => document.getElementById(id).addEventListener("input", update));
+  </script>
+</body>
+</html>

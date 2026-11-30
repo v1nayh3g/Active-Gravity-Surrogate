@@ -1,0 +1,43 @@
+{
+  "title": "Active Gravity Surrogate: Epistemic Active Learning and Particle GNN Benchmarks for GPU N-Body Star Clusters",
+  "upload_type": "software",
+  "description": "Controlled active-learning vs random Latin Hypercube benchmark on 1,000-star Milky-Way-orbiting clusters simulated on RTX 4070 CUDA, comparing a 5-member heteroscedastic profile ensemble against an E(3)-invariant Particle GNN, with a live in-browser JS neural surrogate.",
+  "creators": [
+    {
+      "name": "Hegde, Vinayaka"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "astrophysics",
+    "star clusters",
+    "N-body simulation",
+    "active learning",
+    "surrogate modeling",
+    "graph neural networks",
+    "uncertainty quantification",
+    "scientific machine learning"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/v1nayh3g/active-gravity-surrogate",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://huggingface.co/datasets/v1nayh3g/milkyway-cluster-active-learning",
+      "relation": "isSupplementedBy",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://huggingface.co/v1nayh3g/active-gravity-surrogate",
+      "relation": "isSupplementedBy",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://huggingface.co/spaces/v1nayh3g/active-gravity-surrogate",
+      "relation": "isDocumentedBy",
+      "scheme": "url"
+    }
+  ]
+}

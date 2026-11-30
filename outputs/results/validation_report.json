@@ -1,0 +1,26 @@
+{
+  "device": "cuda",
+  "gates": {
+    "isolated_energy": {
+      "pass": true,
+      "max_rel_err": 0.0001442299449520681,
+      "target": 0.002
+    },
+    "com_stability": {
+      "pass": true,
+      "max_com_pc": 2.8684016324251784e-15,
+      "target": 1e-10
+    },
+    "timestep_convergence": {
+      "pass": true,
+      "err_dt008": 0.0005913542639526575,
+      "err_dt002": 3.4553503745693704e-05
+    },
+    "mw_orbit_conservation": {
+      "pass": true,
+      "max_orbit_err": 4.782331522620728e-14,
+      "v_circ_solar_kms": 229.14154478325406
+    }
+  },
+  "all_passed": true
+}

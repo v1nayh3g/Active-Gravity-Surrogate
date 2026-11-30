@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "active-gravity-surrogate"
+version = "1.0.0"
+description = "Epistemic active learning, heteroscedastic profile surrogates, and an E(3)-invariant particle GNN for GPU N-body star clusters."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Vinayaka Hegde" }]
+dependencies = [
+    "torch>=2.2",
+    "jax>=0.4.30",
+    "numpy>=1.24",
+    "scipy>=1.11",
+    "matplotlib>=3.8",
+    "imageio>=2.34",
+    "pillow>=10.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[project.urls]
+Homepage = "https://v1nayh3g.github.io/active-gravity-surrogate/"
+Repository = "https://github.com/v1nayh3g/active-gravity-surrogate"
+"Interactive Space" = "https://huggingface.co/spaces/v1nayh3g/active-gravity-surrogate"
+Dataset = "https://huggingface.co/datasets/v1nayh3g/milkyway-cluster-active-learning"
+Model = "https://huggingface.co/v1nayh3g/active-gravity-surrogate"
+
+[project.scripts]
+active-gravity = "run:main"
+
+[tool.setuptools]
+packages = ["sim", "scripts"]
+py-modules = ["models", "eval", "active_loop", "viz", "run"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

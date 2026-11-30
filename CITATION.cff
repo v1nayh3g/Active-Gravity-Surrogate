@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this code, dataset, or trained surrogate in your work, please cite it below."
+type: software
+title: "Active Gravity Surrogate: Epistemic Active Learning, Heteroscedastic Profile Emulation, and Particle GNN Benchmarks for GPU Star-Cluster Simulations"
+version: 1.0.0
+date-released: 2026-11-29
+license: MIT
+repository-code: "https://github.com/v1nayh3g/active-gravity-surrogate"
+url: "https://v1nayh3g.github.io/active-gravity-surrogate/"
+keywords:
+  - astrophysics
+  - star-clusters
+  - active-learning
+  - surrogate-modeling
+  - graph-neural-networks
+  - uncertainty-quantification
+  - n-body-simulation
+  - pytorch-cuda
+  - jax
+authors:
+  - family-names: "Hegde"
+    given-names: "Vinayaka"
+    alias: "v1nayh3g"
+abstract: >-
+  An open-source GPU star-cluster simulation and active-learning benchmark comparing
+  epistemic uncertainty acquisition against random Latin Hypercube sampling and an
+  E(3)-invariant Particle GNN on 1,000-star Milky-Way-orbiting clusters, paired with
+  a real-time in-browser neural surrogate explorer.

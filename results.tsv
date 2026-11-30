@@ -1,0 +1,15 @@
+run_id	method	n_sims	norm_rmse	rmse_log_mass	rmse_sigma_v	r2_mean	gaussian_nll	cov68	notes
+al_r00	active_ensemble	20	0.4919	0.1195	0.0390	0.7581	-1.4906	0.521	epistemic_sobol_acquisition
+al_r03	active_ensemble	35	0.3313	0.1011	0.0285	0.8902	-2.1965	0.474	epistemic_sobol_acquisition
+al_r06	active_ensemble	50	0.3111	0.0866	0.0273	0.9032	-2.1618	0.530	epistemic_sobol_acquisition
+al_r09	active_ensemble	65	0.3255	0.0915	0.0294	0.8940	-1.7214	0.435	epistemic_sobol_acquisition
+al_r12	active_ensemble	80	0.3185	0.0902	0.0285	0.8986	-1.8898	0.473	epistemic_sobol_acquisition
+al_r16	active_ensemble	100	0.3195	0.0901	0.0281	0.8979	-1.7042	0.467	epistemic_sobol_acquisition
+lhs_n020	random_lhs_ensemble	20	0.5659	0.1233	0.0416	0.6797	-0.2082	0.487	space_filling_lhs_baseline
+lhs_n035	random_lhs_ensemble	35	0.5164	0.1096	0.0424	0.7334	2.1984	0.367	space_filling_lhs_baseline
+lhs_n050	random_lhs_ensemble	50	0.4138	0.1029	0.0339	0.8288	0.8300	0.406	space_filling_lhs_baseline
+lhs_n065	random_lhs_ensemble	65	0.4240	0.1024	0.0345	0.8202	-0.4158	0.428	space_filling_lhs_baseline
+lhs_n080	random_lhs_ensemble	80	0.3987	0.1085	0.0334	0.8411	-0.7111	0.451	space_filling_lhs_baseline
+lhs_n100	random_lhs_ensemble	100	0.3950	0.1105	0.0353	0.8440	-0.9413	0.466	space_filling_lhs_baseline
+lin_n100	linear_ols	100	0.5351	0.1078	0.0460	0.7137	n/a	n/a	linear_baseline_on_al_data
+gnn_n100	particle_gnn	100	0.5731	0.1408	0.0512	0.6715	n/a	n/a	64_node_knn_invariant_gnn
