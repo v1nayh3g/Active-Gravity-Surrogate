@@ -1,8 +1,8 @@
 # Active Gravity Surrogate
 
-[![CI](https://github.com/v1nayh3g/active-gravity-surrogate/actions/workflows/ci.yml/badge.svg)](https://github.com/v1nayh3g/active-gravity-surrogate/actions/workflows/ci.yml)
+[![CI](https://github.com/v1nayh3g/Active-Gravity-Surrogate/actions/workflows/ci.yml/badge.svg)](https://github.com/v1nayh3g/Active-Gravity-Surrogate/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-38bdf8.svg)](LICENSE)
-[![Live Browser Explorer](https://img.shields.io/badge/Live%20Explorer-GitHub%20Pages-fbbf24)](https://v1nayh3g.github.io/active-gravity-surrogate/)
+[![Live Browser Explorer](https://img.shields.io/badge/Live%20Explorer-GitHub%20Pages-fbbf24)](https://v1nayh3g.github.io/Active-Gravity-Surrogate/)
 [![HF Space](https://img.shields.io/badge/🤗%20Space-Live%20Surrogate-blue)](https://huggingface.co/spaces/v1nayh3g/active-gravity-surrogate)
 [![HF Dataset](https://img.shields.io/badge/🤗%20Dataset-milkyway--cluster--active--learning-green)](https://huggingface.co/datasets/v1nayh3g/milkyway-cluster-active-learning)
 [![HF Model](https://img.shields.io/badge/🤗%20Model-5--MLP%20Ensemble-purple)](https://huggingface.co/v1nayh3g/active-gravity-surrogate)
@@ -13,7 +13,7 @@ Running direct N-body star-cluster simulations inside a Milky Way tidal field ge
 
 This project compares **epistemic active learning** against **random Latin Hypercube sampling** and an **E(3)-invariant Particle GNN** on a locked 48-cluster blind test set.
 
-- **Try all 5 trained networks live in your browser (0.13 ms):** [GitHub Pages Explorer](https://v1nayh3g.github.io/active-gravity-surrogate/) or [Hugging Face Space](https://huggingface.co/spaces/v1nayh3g/active-gravity-surrogate)
+- **Try all 5 trained networks live in your browser (0.13 ms):** [GitHub Pages Explorer](https://v1nayh3g.github.io/Active-Gravity-Surrogate/) or [Hugging Face Space](https://huggingface.co/spaces/v1nayh3g/active-gravity-surrogate)
 - **Download the 248-cluster dataset:** [`v1nayh3g/milkyway-cluster-active-learning`](https://huggingface.co/datasets/v1nayh3g/milkyway-cluster-active-learning)
 - **Download the trained ensemble weights:** [`v1nayh3g/active-gravity-surrogate`](https://huggingface.co/v1nayh3g/active-gravity-surrogate)
 
@@ -85,7 +85,7 @@ active-gravity-surrogate/
 ```
 
 ```bash
-git clone https://github.com/v1nayh3g/active-gravity-surrogate.git
+git clone https://github.com/v1nayh3g/Active-Gravity-Surrogate.git
 cd active-gravity-surrogate
 pip install -e ".[dev]"
 python run.py test        # Physics tests, GNN rotation invariance & prose linter
@@ -101,6 +101,6 @@ Use GitHub's **"Cite this repository"** button (backed by [`CITATION.cff`](CITAT
   title   = {Active Gravity Surrogate: Epistemic Active Learning and Particle GNN Benchmarks for GPU Star-Cluster Simulations},
   year    = {2026},
   version = {1.0.0},
-  url     = {https://github.com/v1nayh3g/active-gravity-surrogate}
+  url     = {https://github.com/v1nayh3g/Active-Gravity-Surrogate}
 }
 ```

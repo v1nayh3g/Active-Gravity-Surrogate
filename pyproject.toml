@@ -24,8 +24,8 @@ dependencies = [
 dev = ["pytest>=7.0"]
 
 [project.urls]
-Homepage = "https://v1nayh3g.github.io/active-gravity-surrogate/"
-Repository = "https://github.com/v1nayh3g/active-gravity-surrogate"
+Homepage = "https://v1nayh3g.github.io/Active-Gravity-Surrogate/"
+Repository = "https://github.com/v1nayh3g/Active-Gravity-Surrogate"
 "Interactive Space" = "https://huggingface.co/spaces/v1nayh3g/active-gravity-surrogate"
 Dataset = "https://huggingface.co/datasets/v1nayh3g/milkyway-cluster-active-learning"
 Model = "https://huggingface.co/v1nayh3g/active-gravity-surrogate"
